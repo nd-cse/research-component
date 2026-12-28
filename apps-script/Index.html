@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --navy:#0c2340; --gold:#ae9142; --ink:#1f2933; --muted:#5f6b7a; --line:#d9dee5; --bg:#f5f6f8;
+          --ok:#1e7b46; --okbg:#e6f4ec; --bad:#a3262a; --badbg:#fbeaea; --warn:#8a5a00; --warnbg:#fff4dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:var(--bg); font-size:14px; line-height:1.45; }
+  header { background:var(--navy); color:#fff; padding:16px 24px; border-bottom:4px solid var(--gold); }
+  header h1 { margin:0; font-size:20px; font-weight:bold; }
+  header .sub { margin-top:4px; font-size:13px; color:#d6dbe3; }
+  main { max-width:1080px; margin:0 auto; padding:18px 20px 40px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:16px; }
+  .box h2 { margin:0 0 10px; font-size:16px; color:var(--navy); }
+  .rule ul { margin:6px 0 0 18px; padding:0; }
+  .rule li { margin:2px 0; }
+  .muted { color:var(--muted); }
+  .banner { padding:10px 14px; border-radius:6px; margin-bottom:14px; }
+  .banner.preview { background:var(--warnbg); color:var(--warn); border:1px solid #f0d9a6; }
+  .msg { position:sticky; top:0; z-index:5; padding:10px 40px 10px 14px; border-radius:6px; margin-bottom:14px; }
+  .msg.ok { background:var(--okbg); color:var(--ok); border:1px solid #b9dfc8; }
+  .msg.err { background:var(--badbg); color:var(--bad); border:1px solid #efc2c3; }
+  .msg button { position:absolute; right:8px; top:6px; border:0; background:none; font-size:18px; cursor:pointer; color:inherit; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:12px; background:#fff; }
+  .card .top { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:baseline; }
+  .card .nm { font-weight:bold; font-size:15px; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#eef1f5; color:var(--muted); }
+  .tag.overdue { background:var(--badbg); color:var(--bad); font-weight:bold; }
+  .tag.thisterm { background:var(--warnbg); color:var(--warn); font-weight:bold; }
+  .tag.nextterm { background:#e8eef9; color:#1d4b8f; }
+  .choices { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .choice { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:6px; padding:8px 12px; cursor:pointer; min-height:40px; }
+  .choice input { margin:0; width:18px; height:18px; }
+  .choice.sel-yes { border-color:var(--ok); background:var(--okbg); }
+  .choice.sel-no { border-color:var(--bad); background:var(--badbg); }
+  .panel { margin-top:12px; padding:12px; border-radius:6px; background:#fafbfc; border:1px solid var(--line); }
+  .panel label.f { display:block; font-weight:bold; margin:8px 0 4px; }
+  .panel .opt { display:flex; gap:8px; align-items:flex-start; margin:4px 0; cursor:pointer; }
+  .panel .opt input { margin-top:3px; }
+  textarea { width:100%; min-height:80px; padding:8px; font:inherit; border:1px solid #b8c0cc; border-radius:6px; resize:vertical; }
+  .count { font-size:12px; color:var(--muted); text-align:right; }
+  .actions { margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button.primary { background:var(--navy); color:#fff; border:0; border-radius:6px; padding:9px 16px; font-size:14px; cursor:pointer; min-height:40px; }
+  button.primary.danger { background:var(--bad); }
+  button.secondary { background:#fff; color:var(--navy); border:1px solid #b8c0cc; border-radius:6px; padding:8px 14px; font-size:14px; cursor:pointer; min-height:40px; }
+  button:disabled { opacity:.55; cursor:default; }
+  .confirm { margin-top:10px; padding:10px 12px; border-radius:6px; background:var(--warnbg); border:1px solid #f0d9a6; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--muted); font-weight:bold; background:#fafbfc; }
+  .dec-pass { color:var(--ok); font-weight:bold; }
+  .dec-fail { color:var(--bad); font-weight:bold; }
+  .empty { padding:12px; color:var(--muted); }
+  .rec .ev { white-space:pre-wrap; }
+  details summary { cursor:pointer; color:var(--navy); }
+  @media (max-width: 760px) {
+    header { padding:14px 16px; } header h1 { font-size:18px; }
+    main { padding:14px 12px 32px; }
+    .choice { flex:1 1 100%; }
+    textarea, select, input { font-size:16px; }
+    table.stack thead { display:none; }
+    table.stack tr { display:block; border:1px solid var(--line); border-radius:8px; margin-bottom:10px; padding:6px 8px; background:#fff; }
+    table.stack td { display:block; border:0; padding:3px 0; }
+    table.stack td[data-l]::before { content:attr(data-l) ": "; font-weight:bold; color:var(--muted); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Qualifier research component: advisor confirmation</h1>
+  <div class="sub" id="who"></div>
+</header>
+<main>
+  <div id="msg"></div>
+  <div id="preview"></div>
+
+  <div class="box rule">
+    <h2>What you are confirming</h2>
+    <div>The research component of the Ph.D. qualifier checks that your student can do research at the Ph.D. level. Please confirm by the end of the student's third semester whether they have shown research capability through a significant research contribution, such as:</div>
+    <ul>
+      <li>serving as the first author or a major contributing author of a workshop, conference, or journal submission, or</li>
+      <li>writing a research survey.</li>
+    </ul>
+    <div style="margin-top:8px">If you choose <b>Yes</b>, describe the evidence in a few words (for example, the paper title and venue). You do not need to send the evidence itself to the DGS.</div>
+    <div style="margin-top:6px">If you choose <b>No</b>, the DGS will form a committee of three faculty members (including you, if you plan to continue as the advisor). The committee decides whether a remediation plan is viable, carries it out, and reaches a final judgment within 6 months.</div>
+  </div>
+
+  <div class="box">
+    <h2 id="pendH">Students waiting for your decision</h2>
+    <div class="muted" style="margin-bottom:10px">Listed: your students whose research-component deadline (end of their third semester) is this term or has passed.</div>
+    <div id="pending"></div>
+  </div>
+
+  <div class="box">
+    <h2>Decisions already recorded</h2>
+    <div id="recorded"></div>
+  </div>
+
+  <div class="box" id="dgsBox" style="display:none">
+    <h2 id="allH">DGS view: students due this term or overdue whose research component is not yet passed</h2>
+    <div class="muted" style="margin-bottom:8px">Read-only. Add <code>?as=NetID@nd.edu</code> to this page's link to see the page as that advisor sees it.</div>
+    <div id="unmatched"></div>
+    <div id="all"></div>
+  </div>
+</main>
+
+<script>
+var S = <?!= boot ?>;
+var busy = false;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function tagHtml(v) {
+  if (!v.due) return '<span class="tag">Due date unknown</span>';
+  var cls = v.dueTag === 'overdue' ? 'overdue' : v.dueTag === 'this term' ? 'thisterm' : v.dueTag === 'next term' ? 'nextterm' : '';
+  var extra = v.dueTag ? ' (' + (v.dueTag === 'overdue' ? 'OVERDUE' : v.dueTag) + ')' : '';
+  return '<span class="tag ' + cls + '">Due: ' + esc(v.due) + extra + '</span>';
+}
+
+function semText(v) { return v.semesterNow ? 'Semester ' + v.semesterNow + ' in ' + S.currentTerm : esc(v.classification || ''); }
+
+function showMsg(text, kind) {
+  var m = document.getElementById('msg');
+  if (!text) { m.innerHTML = ''; return; }
+  m.innerHTML = '<div class="msg ' + kind + '" role="status">' + esc(text) +
+    '<button type="button" aria-label="Dismiss" onclick="showMsg(\'\')">&times;</button></div>';
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  var v = S.viewer;
+  document.getElementById('who').textContent = (v.preview ? 'Preview as ' + v.preview : 'Signed in as ' + v.signedInAs) +
+    (v.name ? ' (' + v.name + ')' : '') + ' · Student list: ' + S.tab;
+  document.getElementById('preview').innerHTML = v.preview
+    ? '<div class="banner preview">Preview of what ' + esc(v.preview) + ' sees. Read-only: nothing can be submitted in preview. <a href="?">Back to my view</a></div>' : '';
+
+  var p = document.getElementById('pending');
+  document.getElementById('pendH').textContent = 'Students waiting for your decision (' + S.students.length + ')';
+  if (!v.advisorKeys || !v.advisorKeys.length) {
+    p.innerHTML = '<div class="empty">This page doesn\'t list you as an advisor yet. If you advise CSE Ph.D. students, please email the DGS (' + esc(S.dgsName) + ') the address you signed in with.</div>';
+  } else if (!S.students.length) {
+    p.innerHTML = '<div class="empty">No students are waiting for your decision. Thank you!</div>';
+  } else {
+    p.innerHTML = S.students.map(cardHtml).join('');
+  }
+
+  var r = document.getElementById('recorded');
+  if (!S.recorded.length) {
+    r.innerHTML = '<div class="empty">None yet.</div>';
+  } else {
+    r.innerHTML = '<table class="stack rec"><thead><tr><th>Student</th><th>Decision</th><th>Recorded</th><th>Evidence or comments</th></tr></thead><tbody>' +
+      S.recorded.map(function (x) {
+        var d = x.response;
+        var pass = /^Passed/.test(d.decision);
+        var detail = pass ? (d.evidenceType ? '(' + esc(d.evidenceType) + ') ' : '') + esc(d.evidence) : esc(d.comments || 'Committee to be formed by the DGS');
+        return '<tr><td data-l="Student"><b>' + esc(x.name) + '</b><br><span class="muted">' + esc(x.email) + '</span></td>' +
+          '<td data-l="Decision" class="' + (pass ? 'dec-pass' : 'dec-fail') + '">' + esc(d.decision) + '</td>' +
+          '<td data-l="Recorded">' + esc(d.when) + '<br><span class="muted">by ' + esc(d.by) + '</span></td>' +
+          '<td data-l="Details" class="ev">' + detail + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  if (v.isDgs) {
+    document.getElementById('dgsBox').style.display = '';
+    document.getElementById('allH').textContent = 'DGS view: students due this term or overdue whose research component is not yet passed (' + S.all.length + ')';
+    var u = S.unmatchedAdvisors || [];
+    document.getElementById('unmatched').innerHTML = u.length
+      ? '<div class="banner preview">No email on the Advisor emails tab for: ' + u.map(function (a) { return esc(a.advisor) + ' (' + a.students + ')'; }).join(', ') + '. These advisors can\'t see their students yet.</div>' : '';
+    document.getElementById('all').innerHTML = !S.all.length ? '<div class="empty">None.</div>' :
+      '<table class="stack"><thead><tr><th>Student</th><th>Advisor</th><th>Semester</th><th>Due</th><th>Status</th></tr></thead><tbody>' +
+      S.all.map(function (x) {
+        var st = x.state === 'failed' ? '<span class="dec-fail">Not passed (' + esc(x.response.when) + ')</span>' : 'Waiting for advisor';
+        return '<tr><td data-l="Student"><b>' + esc(x.name) + '</b><br><span class="muted">' + esc(x.email) + '</span></td>' +
+          '<td data-l="Advisor">' + esc(x.advisors.join(' / ')) + '</td><td data-l="Semester">' + semText(x) + '</td>' +
+          '<td data-l="Due">' + tagHtml(x) + '</td><td data-l="Status">' + st + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+}
+
+function cardHtml(x, i) {
+  var id = 'c' + i;
+  var ro = S.viewer.preview ? ' disabled' : '';
+  var types = S.evidenceTypes.map(function (t, j) {
+    return '<label class="opt"><input type="radio" name="' + id + '-type" value="' + j + '"' + ro + '> <span>' + esc(t) + '</span></label>';
+  }).join('');
+  return '<div class="card" id="' + id + '" data-i="' + i + '">' +
+    '<div class="top"><span class="nm">' + esc(x.name) + '</span><span class="muted">' + esc(x.email) + '</span>' + tagHtml(x) + '</div>' +
+    '<div class="muted" style="margin-top:4px">' + semText(x) + '' + '</div>' +
+    '<div style="margin-top:10px"><b>Has ' + esc(x.name.split(' ')[0]) + ' passed the research component?</b></div>' +
+    '<div class="choices">' +
+      '<label class="choice" data-k="yes"><input type="radio" name="' + id + '-dec" value="pass"' + ro + ' onchange="pick(' + i + ')"> Yes, passed</label>' +
+      '<label class="choice" data-k="no"><input type="radio" name="' + id + '-dec" value="fail"' + ro + ' onchange="pick(' + i + ')"> No, did not pass</label>' +
+    '</div>' +
+    '<div class="panel yes" style="display:none">' +
+      '<label class="f">Kind of evidence</label>' + types +
+      '<label class="f" for="' + id + '-ev">Describe the evidence (for example, paper title, venue, and submission date)</label>' +
+      '<textarea id="' + id + '-ev" maxlength="' + S.limits.evidence + '"' + ro + ' oninput="cnt(this)"></textarea><div class="count"></div>' +
+      '<div class="muted">You do not need to send the evidence itself to the DGS.</div>' +
+    '</div>' +
+    '<div class="panel no" style="display:none">' +
+      '<div>The DGS will form a committee of three faculty members (including you, if you continue as the advisor) to decide on a remediation plan and reach a final judgment within 6 months. The DGS will receive an email, with you in cc.</div>' +
+      '<label class="f" for="' + id + '-cm">Comments for the DGS (optional)</label>' +
+      '<textarea id="' + id + '-cm" maxlength="' + S.limits.comment + '"' + ro + ' oninput="cnt(this)"></textarea><div class="count"></div>' +
+    '</div>' +
+    '<div class="actions" style="display:none"><button type="button" class="primary"' + ro + ' onclick="ask(' + i + ')">Submit decision</button></div>' +
+    '<div class="confirm" style="display:none"></div>' +
+  '</div>';
+}
+
+function card(i) { return document.getElementById('c' + i); }
+function decOf(i) { var e = card(i).querySelector('input[name="c' + i + '-dec"]:checked'); return e ? e.value : ''; }
+
+function pick(i) {
+  var c = card(i), d = decOf(i);
+  c.querySelector('.choice[data-k="yes"]').className = 'choice' + (d === 'pass' ? ' sel-yes' : '');
+  c.querySelector('.choice[data-k="no"]').className = 'choice' + (d === 'fail' ? ' sel-no' : '');
+  c.querySelector('.panel.yes').style.display = d === 'pass' ? '' : 'none';
+  c.querySelector('.panel.no').style.display = d === 'fail' ? '' : 'none';
+  c.querySelector('.actions').style.display = d ? '' : 'none';
+  c.querySelector('.confirm').style.display = 'none';
+}
+
+function cnt(t) { var n = t.value.length; t.nextElementSibling.textContent = n ? n + ' / ' + t.maxLength : ''; }
+
+function gather(i) {
+  var c = card(i), x = S.students[i], d = decOf(i);
+  var input = { studentEmail: x.email, decision: d };
+  if (d === 'pass') {
+    var t = c.querySelector('input[name="c' + i + '-type"]:checked');
+    if (!t) return { error: 'Choose the kind of evidence for ' + x.name + '.' };
+    input.evidenceType = S.evidenceTypes[Number(t.value)];
+    input.evidence = document.getElementById('c' + i + '-ev').value.trim();
+    if (input.evidence.length < S.limits.minEvidence) return { error: 'Describe the evidence for ' + x.name + ' in a few words (for example, the paper title and venue).' };
+  } else {
+    input.comments = document.getElementById('c' + i + '-cm').value.trim();
+  }
+  return { input: input };
+}
+
+function ask(i) {
+  if (busy || S.viewer.preview) return;
+  var g = gather(i);
+  if (g.error) { showMsg(g.error, 'err'); return; }
+  var x = S.students[i], c = card(i);
+  var pass = g.input.decision === 'pass';
+  var box = c.querySelector('.confirm');
+  box.innerHTML = (pass
+      ? 'Record that <b>' + esc(x.name) + '</b> <b>passed</b> the research component? This will be recorded officially.'
+      : 'Record that <b>' + esc(x.name) + '</b> <b>did not pass</b> the research component? The DGS will be emailed, with you in cc.') +
+    '<div class="actions"><button type="button" class="primary' + (pass ? '' : ' danger') + '" onclick="send(' + i + ')">Yes, record it</button>' +
+    '<button type="button" class="secondary" onclick="this.closest(\'.confirm\').style.display=\'none\'">Cancel</button></div>';
+  box.style.display = '';
+  c.querySelector('.actions').style.display = 'none';
+}
+
+function send(i) {
+  if (busy) return;
+  var g = gather(i);
+  if (g.error) { showMsg(g.error, 'err'); return; }
+  busy = true;
+  var c = card(i);
+  c.querySelectorAll('button').forEach(function (b) { b.disabled = true; b.textContent = b.classList.contains('primary') ? 'Saving…' : b.textContent; });
+  google.script.run
+    .withSuccessHandler(function (res) {
+      busy = false;
+      S = res.state;
+      render();
+      showMsg(res.message, 'ok');
+    })
+    .withFailureHandler(function (err) {
+      busy = false;
+      var m = (err && err.message) || String(err);
+      if (/authoriz|permission|PERMISSION_DENIED|ScriptError/i.test(m)) {
+        m += ' If you are signed in to several Google accounts, open this page in a private window and sign in with your NetID@nd.edu account.';
+      }
+      showMsg('Not saved: ' + m, 'err');
+      c.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+      var pb = c.querySelector('.confirm .primary'); if (pb) pb.textContent = 'Yes, record it';
+    })
+    .submitDecision(g.input);
+}
+
+render();
+</script>
+</body>
+</html>
