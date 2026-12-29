@@ -5,10 +5,6 @@ confirm whether their students passed the research component of the qualifier.
 
 Open it at https://nd-cse.github.io/research-component/ (Notre Dame sign-in).
 
-In Chrome and Edge the address stays as it is: the page is shown inside the short link. Safari, Firefox,
-iPhones, iPads and anyone not yet signed in are sent on to the web app's own address. The web app can be
-framed only when asked with `?embed=1`, and then shows nothing unless `nd-cse.github.io` answers it.
-
 ## Who sees what
 
 | Signed in as | Sees | Can do |
@@ -30,7 +26,7 @@ framed only when asked with `?embed=1`, and then shows nothing unless `nd-cse.gi
 | `apps-script/Code.gs` | Server: who sees what, saving decisions, the email |
 | `apps-script/Index.html` | The page |
 | `apps-script/SignIn.html` | Shown to accounts outside nd.edu |
-| `index.html`, `go.js`, `embed.css` | The short link |
+| `index.html`, `go.js` | The short link |
 
 ## Setting it up
 
