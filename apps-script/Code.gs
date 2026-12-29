@@ -49,19 +49,29 @@ var CFG = {
 
 function doGet(e) {
   var params = (e && e.parameter) || {};
+  // ?embed=1 comes from the short link, which shows this page inside nd-cse.github.io.
+  var embedded = params.embed === '1';
   var email = currentEmail_();
   if (!isNd_(email)) {
     var s = HtmlService.createTemplateFromFile('SignIn');
     s.pageUrl = pageUrl_();
     s.retried = params.signin === '1';
-    return s.evaluate().setTitle(CFG.name)
-      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    s.embedded = embedded;
+    return framing_(s.evaluate().setTitle(CFG.name)
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1'), embedded);
   }
   var state = buildState_(email, params.as);
   var t = HtmlService.createTemplateFromFile('Index');
   t.boot = jsonForHtml_(state);
-  return t.evaluate().setTitle(CFG.name)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  t.embedded = embedded;
+  return framing_(t.evaluate().setTitle(CFG.name)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1'), embedded);
+}
+
+// Only the short link's request may be framed; the page's own address stays unframeable.
+function framing_(output, embedded) {
+  if (embedded) output.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return output;
 }
 
 function getState(asEmail) {

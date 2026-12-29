@@ -66,6 +66,19 @@
     table.stack td[data-l]::before { content:attr(data-l) ": "; font-weight:bold; color:var(--muted); }
   }
 </style>
+<? if (embedded) { ?>
+<!-- Inside the short link the page stays hidden until nd-cse.github.io answers, so no other site can
+     frame it and steer clicks. -->
+<style>html { display:none; } html.ok { display:block; }</style>
+<script>
+  window.addEventListener('message', function (e) {
+    if (e.origin === 'https://nd-cse.github.io' && e.data && e.data.from === 'cse-short-link') {
+      document.documentElement.classList.add('ok');
+    }
+  });
+  window.top.postMessage({ from: 'cse-page', state: 'ready' }, 'https://nd-cse.github.io');
+</script>
+<? } ?>
 </head>
 <body>
 <header>
